@@ -23,9 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const musicOffIcon = document.getElementById("musicOffIcon");
   const backgroundMusic = document.getElementById("backgroundMusic");
 
-  // =======================================================
-  //          CONFIGURAÇÃO E ESTADO DO JOGO
-  // =======================================================
+
   
   function shuffle(array) {
     return array.sort(() => Math.random() - 0.5);
@@ -37,16 +35,14 @@ document.addEventListener('DOMContentLoaded', () => {
     switch (difficulty) {
       case "easy":   return { pairs: 6,  time: 90, maxErros: 10, discount: "5% OFF" }; 
       case "medium": return { pairs: 15, time: 120, maxErros: 40, discount: "10% OFF" };
-      case "hard":   return { pairs: 27, time: 180, maxErros: 60, discount: "15% OFF" };
+      case "hard":   return { pairs: 27, time: 200, maxErros: 60, discount: "15% OFF" };
       default:       return { pairs: 6,  time: 90, maxErros: 10, discount: "5% OFF" }; 
     }
   }
 
   let flippedCards = [], matchedCards = [], timer, acertos = 0, erros = 0, gameOver = false, currentConfig = {}, isMusicPlaying = false;
 
-  // =======================================================
-  //    FUNÇÕES DE CONTROLE DE UI (ANIMAÇÕES SUAVES)
-  // =======================================================
+
 
   function showElement(element, duration = 300) { element.classList.remove('hidden'); setTimeout(() => { element.classList.remove('opacity-0', 'pointer-events-none'); }, 10); }
   function hideElement(element, duration = 300) { element.classList.add('opacity-0', 'pointer-events-none'); setTimeout(() => { element.classList.add('hidden'); }, duration); }
@@ -62,9 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showElement(modalOverlay);
   }
   
-  // =======================================================
-  //          LÓGICA DO JOGO (Estrutura Mantida)
-  // =======================================================
+
 
   function createCard(productName, index) { const imgPath = `assets/produtos/${productName}.png`; const card = document.createElement("div"); card.className = "bg-white border-4 border-brand-green rounded-2xl shadow-md flex items-center justify-center aspect-square cursor-pointer select-none overflow-hidden relative transition-transform duration-300 hover:scale-105"; card.dataset.index = index; card.dataset.img = productName; const img = document.createElement("img"); img.src = imgPath; img.alt = productName; img.className = "w-full h-full object-contain rounded-xl hidden"; const back = document.createElement("div"); back.className = "absolute inset-0 bg-white flex items-center justify-center"; const backImg = document.createElement("img"); backImg.src = "assets/produtos/raylogo.jpeg"; backImg.alt = "Verso da carta"; backImg.className = "w-full h-full object-contain zoom-logo-verso"; back.appendChild(backImg); card.appendChild(img); card.appendChild(back); card.addEventListener("click", () => { if (!gameOver && flippedCards.length < 2 && !flippedCards.includes(card) && !matchedCards.includes(card)) { flipCard(card); flippedCards.push(card); if (flippedCards.length === 2) { checkMatch(); } } }); return card; }
   function flipCard(card) { card.querySelector("img").classList.remove("hidden"); card.querySelector("div").classList.add("hidden"); }
@@ -73,9 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function checkMatch() { const [c1, c2] = flippedCards; if (c1.dataset.img === c2.dataset.img) { acertos++; acertosEl.textContent = acertos; markAsMatched(c1, c2); flippedCards = []; if (acertos === currentConfig.pairs) { clearInterval(timer); gameOver = true; setTimeout(() => showEndModal(true), 500); } } else { erros++; errosEl.textContent = erros; unflipCards(); if (erros >= currentConfig.maxErros) { clearInterval(timer); gameOver = true; setTimeout(() => showEndModal(false), 500); } } }
   function startTimer() { let tl = currentConfig.time; timerEl.textContent = tl; timer = setInterval(() => { tl--; timerEl.textContent = tl; if (tl <= 0) { clearInterval(timer); gameOver = true; showEndModal(false); } }, 1000); }
 
-  // =======================================================
-  //       FUNÇÕES ATUALIZADAS (INIT E RESET)
-  // =======================================================
+
 
   function initGame() {
     const difficulty = difficultySelect.value;
@@ -119,23 +111,19 @@ document.addEventListener('DOMContentLoaded', () => {
     difficultySelect.value = "";
   }
 
-  // =======================================================
-  //          NOVOS EVENT LISTENERS
-  // =======================================================
+
 
   rulesBtn.addEventListener('click', () => showElement(rulesModalOverlay));
   closeRulesBtn.addEventListener('click', () => hideElement(rulesModalOverlay));
   
-  // Apenas um event listener para música
+  // event listener para música
   musicBtn.addEventListener('click', () => {
-    // Verificamos se o elemento de áudio foi encontrado antes de tentar usá-lo
     if (!backgroundMusic) {
       console.error("Elemento de áudio não encontrado! Verifique o ID 'backgroundMusic'.");
       return;
     }
     isMusicPlaying = !isMusicPlaying;
     if (isMusicPlaying) { 
-      // O 'catch' evita erros caso o usuário não interaja com a página primeiro
       backgroundMusic.play().catch(e => console.error("Não foi possível tocar a música:", e)); 
       musicOnIcon.classList.remove('hidden'); 
       musicOffIcon.classList.add('hidden'); 
